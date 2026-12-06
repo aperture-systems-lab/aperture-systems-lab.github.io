@@ -241,7 +241,10 @@ FESTIVOS = {
 }
 
 SIN_REUNION = {
+    "2026-11-09": "Sin reunión",
+    "2026-11-23": "Sin reunión",
     "2026-11-30": "La Alborada",
+    "2026-12-07": "Sin reunión",
 }
 
 HITOS = {

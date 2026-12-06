@@ -344,8 +344,17 @@ window.APERTURE_DATA = {
       }
     },
     "skipped": {
+      "2026-11-09": {
+        "label": "Sin reunión"
+      },
+      "2026-11-23": {
+        "label": "Sin reunión"
+      },
       "2026-11-30": {
         "label": "La Alborada"
+      },
+      "2026-12-07": {
+        "label": "Sin reunión"
       }
     },
     "milestones": {}
