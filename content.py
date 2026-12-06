@@ -164,7 +164,7 @@ CALENDARIO_TITULO = "CALENDARIO 2026-2"
 CALENDARIO_TEXTO  = "Las reuniones del semillero, semana a semana."
 
 REUNION_INICIO = "2026-09-07"
-REUNION_FIN    = "2026-11-23"
+REUNION_FIN    = "2026-12-14"
 REUNION_DIA    = 0
 REUNION_TITULO = "Reunión del semillero"
 REUNION_LUGAR  = "Facultad de Minas"
@@ -202,16 +202,11 @@ REUNIONES = {
     "2026-10-26": ("Topología aplicada al análisis de datos", "Carlos Reza",
                    "La forma de los datos también dice cosas. Cómo la topología "
                    "encuentra estructura donde la estadística clásica no llega."),
-    "2026-11-09": ("Monte Carlo, de la bomba atómica a las finanzas cuantitativas",
-                   "Jose Miguel García",
-                   "Simular miles de veces lo que no se puede calcular. El método que "
-                   "nació en el Proyecto Manhattan y hoy le pone número al riesgo en "
-                   "los mercados."),
     "2026-11-18": ("De Prompts a Agentes: Inteligencia Artificial Agéntica con Python",
                    "Jerónimo Hoyos Botero",
                    "Del prompt suelto al agente que razona, usa herramientas y actúa. "
                    "Cómo construir sistemas de IA agéntica en Python."),
-    "2026-11-23": ("Muestra de proyectos", "",
+    "2026-12-14": ("Muestra de proyectos", "",
                    "Cierre del semestre. Cada equipo presenta lo que construyó: qué "
                    "problema atacó, cómo lo resolvió y qué sigue."),
 }
@@ -232,8 +227,11 @@ DETALLES = {
                    "lugar": "Reunión virtual"},
     "2026-09-28": {"flyer": "assets/flyers/2026-09-28.webp"},
     "2026-10-05": {"flyer": "assets/flyers/2026-10-05.webp"},
-    "2026-11-18": {"hora":  "2:00 – 3:00 p. m.",
-                   "lugar": "Salón por confirmar"},
+    "2026-10-19": {"flyer": "assets/flyers/2026-10-19.webp"},
+    "2026-10-26": {"flyer": "assets/flyers/2026-10-26.webp"},
+    "2026-11-18": {"flyer": "assets/flyers/2026-11-18.webp",
+                   "hora":  "2:00 – 4:00 p. m.",
+                   "lugar": "Aula M3-224"},
 }
 
 FESTIVOS = {
