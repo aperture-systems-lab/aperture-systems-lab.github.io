@@ -199,7 +199,7 @@ window.APERTURE_DATA = {
       "links": [
         {
           "text": "repositorio",
-          "url": "https://github.com/aperture-systems-lab/Sanghelios",
+          "url": "https://github.com/ML-EAFIT/Sanghelios",
           "primary": false
         }
       ]

@@ -153,7 +153,7 @@ PROYECTOS = [
         "autores": ["Jerónimo Hoyos Botero", "Daniel Arango", "Jose Miguel García", "Valentina Muñoz"],
         "carrusel": [f"assets/proyectos/sanghelios/{i}.webp" for i in range(1, 9)],
         "enlaces": [
-            ("repositorio",       "https://github.com/aperture-systems-lab/Sanghelios", False),
+            ("repositorio",       "https://github.com/ML-EAFIT/Sanghelios", False),
         ],
     },
     {
