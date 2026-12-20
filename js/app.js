@@ -5,7 +5,7 @@
   var bootRows = DATA.bootRows || [];
   var studyLines = DATA.lines || [];
   var access = DATA.access || [];
-  var cal = DATA.calendar || {};
+  var SEMESTRES = DATA.semesters || (DATA.calendar ? [DATA.calendar] : []);
   var socials = DATA.socials || [];
   var site = DATA.site || {};
 
@@ -32,9 +32,10 @@
     setHTML('aboutText', site.about);
     setText('labPhrase', site.labPhrase);
     setText('labInvite', site.labInvite);
+    setText('pjInvite', site.labInvite);
     setText('contactTitle', site.contactTitle);
     setText('contactText', site.contactText);
-    if (site.projectsButton && $('pjAccessBtn')) $('pjAccessBtn').innerHTML = esc(site.projectsButton) + ' &#9656;';
+    if (site.projectsButton) ['pjAccessBtn', 'pjHostBtn'].forEach(function (id) { if ($(id)) $(id).innerHTML = esc(site.projectsButton) + ' &#9656;'; });
     if (site.chips && $('heroChips')) {
       $('heroChips').innerHTML = site.chips.map(function (c) {
         return '<span style="font-family:\'JetBrains Mono\',monospace; font-size:13px; color:' + c.color + '; border:1px solid #1f6f7c; background:#0a1622; padding:5px 11px;">' + esc(c.text) + '</span>';
@@ -57,14 +58,13 @@
   function fechaCorta(d) { return d.getDate() + ' ' + MESES_ABR[d.getMonth()]; }
 
   var CELDA = 46;
-  var CAL_START = cal.start ? parseISO(cal.start) : null;
-  var CAL_END = cal.end ? parseISO(cal.end) : null;
-  var MEET_WD = cal.meetingWeekday == null ? 2 : cal.meetingWeekday;
-  var HITOS = cal.milestones || {};
-  var FESTIVOS = cal.holidays || {};
-  var SIN_REUNION = cal.skipped || {};
+  // Estado del semestre que se está viendo; lo llena cargarSemestre().
+  var semIdx = 0, cal = {}, CAL_START = null, CAL_END = null, MEET_WD = 0;
+  var HITOS = {}, FESTIVOS = {}, SIN_REUNION = {};
+  var meetings = [], PROXIMA = '', meetIdx = {}, CAL_MESES = [], mesIdx = 0;
+  var FLYER_INICIAL = -1, flyerActual = -1;
 
-  var meetings = (function () {
+  function calcularReuniones() {
     var out = [], d, info, iso, habitual;
     if (!CAL_START || !CAL_END) return out;
     for (d = new Date(CAL_START); d <= CAL_END; d.setDate(d.getDate() + 1)) {
@@ -89,7 +89,7 @@
       });
     }
     return out;
-  })();
+  }
 
   function colorMeet(r) { return r.accent || (r.aparte ? '#29c5d6' : '#4fd6a0'); }
   function fondoMeet(r) { return r.accent ? '#140f20' : (r.aparte ? '#06202a' : '#082019'); }
@@ -109,16 +109,61 @@
     return fin;
   }
 
-  var PROXIMA = (function () {
-    var ahora = new Date();
-    var r = meetings.filter(function (m) { return finReunion(m) > ahora; })[0];
-    return r ? r.iso : '';
-  })();
+  function calcularMeses(esUltimo) {
+    var out = [];
+    if (!CAL_START || !CAL_END) return out;
+    var hoy = new Date(), hoyAbs = hoy.getFullYear() * 12 + hoy.getMonth();
+    var y = CAL_START.getFullYear(), m = CAL_START.getMonth();
+    var yFin = CAL_END.getFullYear(), mFin = CAL_END.getMonth();
+    // Solo el semestre más reciente se estira hasta el mes actual.
+    if (esUltimo && hoyAbs < y * 12 + m) { y = hoy.getFullYear(); m = hoy.getMonth(); }
+    if (esUltimo && hoyAbs > yFin * 12 + mFin) { yFin = hoy.getFullYear(); mFin = hoy.getMonth(); }
+    while (y < yFin || (y === yFin && m <= mFin)) {
+      out.push({ y: y, m: m });
+      m++; if (m > 11) { m = 0; y++; }
+    }
+    return out;
+  }
 
-  var meetIdx = (function () {
-    var m = {};
-    meetings.forEach(function (r, i) { m[r.iso] = i; });
-    return m;
+  function cargarSemestre(k) {
+    semIdx = k;
+    cal = SEMESTRES[k] || {};
+    CAL_START = cal.start ? parseISO(cal.start) : null;
+    CAL_END = cal.end ? parseISO(cal.end) : null;
+    MEET_WD = cal.meetingWeekday == null ? 2 : cal.meetingWeekday;
+    HITOS = cal.milestones || {};
+    FESTIVOS = cal.holidays || {};
+    SIN_REUNION = cal.skipped || {};
+    meetings = calcularReuniones();
+
+    var ahora = new Date();
+    var prox = meetings.filter(function (m) { return finReunion(m) > ahora; })[0];
+    PROXIMA = prox ? prox.iso : '';
+
+    meetIdx = {};
+    meetings.forEach(function (r, i) { meetIdx[r.iso] = i; });
+
+    CAL_MESES = calcularMeses(k === SEMESTRES.length - 1);
+    // Mes inicial: el actual si está en el semestre; si el semestre ya pasó, el último.
+    mesIdx = 0;
+    CAL_MESES.forEach(function (c, i) {
+      if (c.y * 12 + c.m <= ahora.getFullYear() * 12 + ahora.getMonth()) mesIdx = i;
+    });
+
+    // Flyer inicial: el de la próxima charla; si no tiene, el de la más reciente con flyer.
+    FLYER_INICIAL = -1;
+    meetings.forEach(function (r, i) {
+      if (r.flyer && (r.date <= ahora || FLYER_INICIAL < 0)) FLYER_INICIAL = i;
+    });
+    if (PROXIMA && meetings[meetIdx[PROXIMA]].flyer) FLYER_INICIAL = meetIdx[PROXIMA];
+    flyerActual = -1;
+  }
+
+  // Semestre inicial: el más reciente que ya empezó (o el primero si ninguno).
+  (function () {
+    var hoy = new Date(), k = 0;
+    SEMESTRES.forEach(function (s, i) { if (s.start && parseISO(s.start) <= hoy) k = i; });
+    cargarSemestre(k);
   })();
 
   function legendItem(color, glyph, text, bg) {
@@ -170,29 +215,6 @@
       ' style="' + style + '">' + d.getDate() + punto + '</span>';
   }
 
-  var CAL_MESES = (function () {
-    var out = [];
-    if (!CAL_START || !CAL_END) return out;
-    var hoy = new Date(), hoyAbs = hoy.getFullYear() * 12 + hoy.getMonth();
-    var y = CAL_START.getFullYear(), m = CAL_START.getMonth();
-    var yFin = CAL_END.getFullYear(), mFin = CAL_END.getMonth();
-    if (hoyAbs < y * 12 + m) { y = hoy.getFullYear(); m = hoy.getMonth(); }
-    if (hoyAbs > yFin * 12 + mFin) { yFin = hoy.getFullYear(); mFin = hoy.getMonth(); }
-    while (y < yFin || (y === yFin && m <= mFin)) {
-      out.push({ y: y, m: m });
-      m++; if (m > 11) { m = 0; y++; }
-    }
-    return out;
-  })();
-
-  var mesIdx = (function () {
-    var hoy = new Date(), i;
-    for (i = 0; i < CAL_MESES.length; i++) {
-      if (CAL_MESES[i].y === hoy.getFullYear() && CAL_MESES[i].m === hoy.getMonth()) return i;
-    }
-    return 0;
-  })();
-
   function monthHtml(i) {
     var y = CAL_MESES[i].y, m = CAL_MESES[i].m;
     var hueco = wdIdx(new Date(y, m, 1));
@@ -217,7 +239,6 @@
     };
 
     return '' +
-    '<div style="background:#070f18; border:2px solid #173241; box-shadow:6px 6px 0 rgba(0,0,0,0.5);">' +
       '<div style="display:flex; align-items:center; gap:12px; padding:11px 14px; background:#0a1622; border-bottom:2px solid #16404d;">' +
         flecha('calPrev', '&#9666;', i === 0, 'mes anterior') +
         '<span style="flex:1; text-align:center; font-family:\'JetBrains Mono\',monospace; font-weight:700; font-size:16px; color:#cfe8ec;">' + MESES[m] + ' <span style="color:#5c7a86; font-weight:400;">' + y + '</span></span>' +
@@ -227,19 +248,75 @@
         '<div class="calrejilla" style="display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-bottom:5px;">' + iniciales + '</div>' +
         '<div class="calrejilla" style="display:grid; grid-template-columns:repeat(7,1fr); gap:5px;">' + celdas + '</div>' +
       '</div>' +
-      '<div style="padding:10px 14px; border-top:2px solid #16404d; background:#0a1622; font-family:\'JetBrains Mono\',monospace; font-size:12px; color:' + (cuantas ? '#4fd6a0' : '#5c7a86') + ';">' +
-        (cuantas ? cuantas + ' reuni' + (cuantas === 1 ? 'ón' : 'ones') + ' este mes' : 'sin reuniones este mes') +
+      pieCaja(cuantas ? cuantas + ' reuni' + (cuantas === 1 ? 'ón' : 'ones') + ' este mes' : 'sin reuniones este mes', !!cuantas);
+  }
+
+  function pieCaja(texto, activo) {
+    return '<div style="padding:10px 14px; border-top:2px solid #16404d; background:#0a1622; font-family:\'JetBrains Mono\',monospace; font-size:12px; color:' + (activo ? '#4fd6a0' : '#5c7a86') + ';">' + texto + '</div>';
+  }
+
+  function listaHtml() {
+    var hitos = Object.keys(HITOS).filter(enMesesVisibles).sort().map(function (iso) {
+      var h = HITOS[iso], d = parseISO(iso);
+      return legendItem(h.accent, '&#9670;', fechaCorta(d) + ' · ' + h.label.toLowerCase(), 'transparent');
+    }).join('');
+    var n = meetings.length;
+    return '' +
+      '<div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 14px; background:#0a1622; border-bottom:2px solid #16404d; font-family:\'JetBrains Mono\',monospace;">' +
+        '<span style="font-weight:700; font-size:16px; color:#cfe8ec;">agenda del semestre</span>' +
+        '<span style="font-size:12px; color:#5c7a86;">' + esc(cal.name || '') + '</span>' +
       '</div>' +
-    '</div>';
+      '<div id="listaWrap" class="listawrap">' +
+        '<div id="listaReu" class="listareu" style="position:relative; display:flex; flex-direction:column; gap:12px; height:' + (CELDA * 6 + 5 * 5 + 29 + 28 + 40) + 'px; overflow-y:auto; padding:14px 14px 14px 12px;">' +
+          (n ? meetings.map(filaReunion).join('') : '<span style="font-family:\'JetBrains Mono\',monospace; font-size:13px; color:#5c7a86;">aún no hay sesiones programadas</span>') + hitos +
+        '</div>' +
+      '</div>';
+  }
+
+  var vistaCal = 'mes';
+
+  function pestanaVista(clave, glifo, texto) {
+    var on = vistaCal === clave;
+    return '<button type="button" class="calvista" data-vista="' + clave + '" aria-pressed="' + on + '" style="cursor:' + (on ? 'default' : 'pointer') + '; flex:1; display:inline-flex; align-items:center; justify-content:center; gap:8px; ' +
+      'font-family:\'JetBrains Mono\',monospace; font-weight:700; font-size:12px; letter-spacing:0.6px; text-transform:uppercase; padding:9px 12px; border:none; ' +
+      'border-bottom:2px solid ' + (on ? '#29c5d6' : 'transparent') + '; color:' + (on ? '#29c5d6' : '#5c7a86') + '; background:' + (on ? '#070f18' : '#050b12') + ';">' +
+      '<span aria-hidden="true">' + glifo + '</span>' + texto + '</button>';
   }
 
   function pintarMes() {
     var caja = $('calMes');
     if (!caja) return;
-    caja.innerHTML = monthHtml(mesIdx);
-    Array.prototype.forEach.call(caja.querySelectorAll('.calday'), function (b) {
-      b.addEventListener('click', function () { openMeeting(parseInt(b.getAttribute('data-meet'), 10)); });
+    caja.innerHTML = '' +
+      '<div style="background:#070f18; border:2px solid #173241; box-shadow:6px 6px 0 rgba(0,0,0,0.5);">' +
+        '<div role="group" aria-label="vista del calendario" style="display:flex; background:#050b12; border-bottom:2px solid #16404d;">' +
+          pestanaVista('mes', '&#9638;', 'calendario') + pestanaVista('lista', '&#8801;', 'lista') +
+        '</div>' +
+        (vistaCal === 'lista' ? listaHtml() : monthHtml(mesIdx)) +
+      '</div>';
+
+    Array.prototype.forEach.call(caja.querySelectorAll('.calvista'), function (b) {
+      b.addEventListener('click', function () {
+        if (vistaCal === b.getAttribute('data-vista')) return;
+        vistaCal = b.getAttribute('data-vista');
+        pintarMes();
+      });
     });
+    Array.prototype.forEach.call(caja.querySelectorAll('.calday, .filareu'), function (b) {
+      previsualizarFlyer(b);
+    });
+
+    if (vistaCal === 'lista') {
+      var lista = $('listaReu'), wrap = $('listaWrap');
+      var bordes = function () {
+        wrap.classList.toggle('arriba', lista.scrollTop > 4);
+        wrap.classList.toggle('abajo', lista.scrollTop + lista.clientHeight < lista.scrollHeight - 4);
+      };
+      lista.addEventListener('scroll', bordes);
+      var fila = lista.querySelector('.proxima');
+      if (fila) lista.scrollTop = fila.offsetTop - 30;
+      bordes();
+      return;
+    }
     $('calPrev').addEventListener('click', function () { if (mesIdx > 0) { mesIdx--; pintarMes(); } });
     $('calNext').addEventListener('click', function () { if (mesIdx < CAL_MESES.length - 1) { mesIdx++; pintarMes(); } });
   }
@@ -271,13 +348,41 @@
     '</button>';
   }
 
-  function bloqueHorario() {
-    if (!cal.meetingTime && !cal.meetingPlace) return '';
+  function pintarFlyer(i) {
+    var caja = $('calFlyer'), r = meetings[i];
+    if (!caja || !r || !r.flyer || i === flyerActual) return;
+    flyerActual = i;
+    var color = colorMeet(r);
+    var etiqueta = r.iso === PROXIMA ? 'próxima charla' : (finReunion(r) < new Date() ? 'charla pasada' : 'charla');
+    caja.innerHTML = '' +
+    '<button class="flyer calflyer" type="button" title="Ampliar flyer · ' + esc(etiqueta) + '" aria-label="Ampliar flyer: ' + esc(r.title) + '" style="--glow:' + glowFor(color) + '; cursor:zoom-in; display:block; width:100%; max-width:480px; padding:0; background:#070f18; border:2px solid ' + color + '; box-shadow:6px 6px 0 rgba(0,0,0,0.5); transition:transform .1s, box-shadow .1s;">' +
+      '<img src="' + esc(r.flyer) + '" alt="Flyer de la charla: ' + esc(r.title) + '" style="display:block; width:100%; aspect-ratio:4/5; object-fit:cover;" />' +
+    '</button>';
+    caja.firstChild.addEventListener('click', function () { openZoom(r.flyer, r.title, color); });
+  }
+
+  // Pasar el ratón, enfocar o tocar una sesión muestra su flyer a la derecha.
+  function previsualizarFlyer(el) {
+    var mostrar = function () { pintarFlyer(parseInt(el.getAttribute('data-meet'), 10)); };
+    el.addEventListener('mouseenter', mostrar);
+    el.addEventListener('focus', mostrar);
+    el.addEventListener('click', mostrar);
+  }
+
+  function selectorSemestre() {
+    if (!SEMESTRES.length) return '';
+    var boton = function (id, glifo, destino, etiqueta) {
+      var s = SEMESTRES[destino], apagado = !s;
+      return '<button id="' + id + '" type="button"' + (apagado ? ' disabled' : ' data-sem="' + destino + '" title="Ver semestre ' + esc(s.name || '') + '"') +
+        ' aria-label="' + etiqueta + '" style="cursor:' + (apagado ? 'default' : 'pointer') + '; font-family:\'JetBrains Mono\',monospace; font-weight:700; font-size:13px; ' +
+        'color:' + (apagado ? '#1f4b54' : '#29c5d6') + '; background:transparent; border:2px solid ' + (apagado ? '#12303c' : '#29c5d6') + '; padding:3px 10px;">' + glifo + '</button>';
+    };
     return '' +
-    '<div style="background:#070f18; border:2px solid #173241; border-left:6px solid #4fd6a0; padding:13px 15px; display:flex; flex-direction:column; gap:5px;">' +
-      '<span style="font-family:\'JetBrains Mono\',monospace; font-size:11px; letter-spacing:0.6px; text-transform:uppercase; color:#5c7a86;">cada ' + esc(DIAS[MEET_WD]) + '</span>' +
-      (cal.meetingTime ? '<span style="font-family:\'JetBrains Mono\',monospace; font-weight:700; font-size:16px; color:#4fd6a0;">' + esc(cal.meetingTime) + '</span>' : '') +
-      (cal.meetingPlace ? '<span style="font-family:\'JetBrains Mono\',monospace; font-size:13px; color:#9fc4cd;">' + esc(cal.meetingPlace) + '</span>' : '') +
+    '<div class="semsel" style="display:inline-flex; align-items:center; gap:10px; background:#0a1622; border:2px solid #16404d; padding:6px 8px;">' +
+      boton('semPrev', '&#9666;', semIdx - 1, 'semestre anterior') +
+      '<span style="font-family:\'JetBrains Mono\',monospace; font-size:11px; letter-spacing:0.6px; text-transform:uppercase; color:#5c7a86;">semestre</span>' +
+      '<b style="font-family:\'JetBrains Mono\',monospace; font-size:15px; color:#cfe8ec; min-width:58px; text-align:center;">' + esc(cal.name || '') + '</b>' +
+      boton('semNext', '&#9656;', semIdx + 1, 'semestre siguiente') +
     '</div>';
   }
 
@@ -286,51 +391,28 @@
     if (!mount) return;
     if (!CAL_MESES.length) { mount.innerHTML = ''; return; }
 
-    var hitos = Object.keys(HITOS).filter(enMesesVisibles).sort().map(function (iso) {
-      var h = HITOS[iso], d = parseISO(iso);
-      return legendItem(h.accent, '&#9670;', fechaCorta(d) + ' · ' + h.label.toLowerCase(), 'transparent');
-    }).join('');
-
     mount.innerHTML = '' +
     '<div id="calendario" style="scroll-margin-top:72px;">' +
       '<div style="font-family:\'JetBrains Mono\',monospace; font-size:16px; color:#1f8fa0; margin-bottom:6px;">aperture@lab:~$ <span style="color:#cfe8ec;">cat ./calendario.ics</span></div>' +
-      '<h3 style="font-family:\'Press Start 2P\'; font-size:clamp(13px,2.4vw,20px); color:#29c5d6; margin:0 0 10px;">' + esc(cal.title || 'CALENDARIO') + '</h3>' +
+      '<div style="display:flex; align-items:center; justify-content:space-between; gap:12px 20px; flex-wrap:wrap; margin:0 0 10px;">' +
+        '<h3 style="font-family:\'Press Start 2P\'; font-size:clamp(13px,2.4vw,20px); color:#29c5d6; margin:0;">' + esc(cal.title || 'CALENDARIO') + '</h3>' +
+        selectorSemestre() +
+      '</div>' +
       '<p style="font-size:24px; color:#7fa2ac; margin:0 0 18px; font-family:\'VT323\',monospace;">' + esc(cal.text || '') + '</p>' +
 
       '<div class="calgrid">' +
         '<div id="calMes"></div>' +
-        '<aside style="display:flex; flex-direction:column; gap:18px;">' +
-          '<div style="display:flex; flex-direction:column; gap:6px;">' +
-            '<div style="display:flex; justify-content:space-between; font-family:\'JetBrains Mono\',monospace; font-size:11px; letter-spacing:0.6px; text-transform:uppercase; color:#5c7a86;">' +
-              '<span>agenda del semestre</span><span>' + meetings.length + ' sesiones &#8597;</span>' +
-            '</div>' +
-            '<div id="listaWrap" class="listawrap">' +
-              '<div id="listaReu" class="listareu" style="position:relative; display:flex; flex-direction:column; gap:11px; max-height:340px; overflow-y:auto; padding:6px 10px 6px 4px;">' +
-                meetings.map(filaReunion).join('') + hitos +
-              '</div>' +
-            '</div>' +
-          '</div>' +
-          bloqueHorario() +
-        '</aside>' +
+        '<aside id="calFlyer"></aside>' +
       '</div>' +
     '</div>';
 
     pintarMes();
-    var lista = $('listaReu'), wrap = $('listaWrap');
-    function bordes() {
-      wrap.classList.toggle('arriba', lista.scrollTop > 4);
-      wrap.classList.toggle('abajo', lista.scrollTop + lista.clientHeight < lista.scrollHeight - 4);
-    }
-    function irAProxima() {
-      var fila = lista.querySelector('.proxima');
-      if (fila) lista.scrollTop = fila.offsetTop - 30;
-      bordes();
-    }
-    lista.addEventListener('scroll', bordes);
-    requestAnimationFrame(irAProxima);
-    window.addEventListener('load', irAProxima);
-    Array.prototype.forEach.call(mount.querySelectorAll('.filareu'), function (b) {
-      b.addEventListener('click', function () { openMeeting(parseInt(b.getAttribute('data-meet'), 10)); });
+    pintarFlyer(FLYER_INICIAL);
+    Array.prototype.forEach.call(mount.querySelectorAll('[data-sem]'), function (b) {
+      b.addEventListener('click', function () {
+        cargarSemestre(parseInt(b.getAttribute('data-sem'), 10));
+        renderCalendar();
+      });
     });
   }
 
@@ -635,53 +717,6 @@
     $('modalMount').innerHTML = '';
   }
 
-  function openMeeting(i) {
-    var r = meetings[i];
-    if (!r) return;
-    var color = r.planned ? colorMeet(r) : '#f5b94d';
-
-    var cuerpo = '' +
-      '<div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">' +
-        '<span style="font-family:\'JetBrains Mono\',monospace; font-size:12px; font-weight:700; color:#050a0e; background:' + color + '; padding:3px 9px;">' + esc(r.tag || (r.aparte ? 'SESIÓN EXTRA' : 'REUNIÓN')) + '</span>' +
-        '<span style="font-family:\'JetBrains Mono\',monospace; font-size:12px; color:' + color + '; border:1px solid ' + color + '; padding:2px 8px;">' + esc(r.iso) + '</span>' +
-        (r.link ? '<span style="font-family:\'JetBrains Mono\',monospace; font-size:12px; font-weight:700; color:#050a0e; background:#cfe8ec; padding:3px 9px;">VIRTUAL</span>' : '') +
-      '</div>' +
-      '<div style="font-family:\'JetBrains Mono\',monospace; font-weight:700; font-size:clamp(19px,3vw,25px); color:#fff; line-height:1.25; margin-bottom:6px;">' + esc(r.planned ? r.title : (cal.meetingTitle || 'Reunión del semillero')) + '</div>' +
-      (r.speaker ? '<div style="font-family:\'JetBrains Mono\',monospace; font-size:15px; color:' + color + '; margin-bottom:8px;">por ' + esc(r.speaker) + '</div>' : '') +
-      '<div style="font-family:\'JetBrains Mono\',monospace; font-size:14px; color:#9fc4cd; margin-bottom:' + (r.time || r.place ? '10px' : '18px') + ';">' + esc(fechaLarga(r.date)) + '</div>' +
-      (r.time || r.place
-        ? '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;">' +
-            (r.time ? '<span style="font-family:\'JetBrains Mono\',monospace; font-size:13px; font-weight:700; color:#4fd6a0; border:1px solid #1f6f7c; background:#0a1622; padding:4px 10px;">' + esc(r.time) + '</span>' : '') +
-            (r.place ? '<span style="font-family:\'JetBrains Mono\',monospace; font-size:13px; font-weight:700; color:#29c5d6; border:1px solid #1f6f7c; background:#0a1622; padding:4px 10px;">' + esc(r.place) + '</span>' : '') +
-          '</div>'
-        : '') +
-      (r.link
-        ? '<a class="pjlink" href="' + esc(r.link) + '" target="_blank" rel="noopener" style="--glow:' + glowFor(color) + '; display:inline-flex; align-items:center; gap:9px; text-decoration:none; font-family:\'JetBrains Mono\',monospace; font-weight:700; font-size:14px; color:#050a0e; background:' + color + '; border:2px solid ' + color + '; box-shadow:4px 4px 0 rgba(0,0,0,0.5); padding:9px 14px; margin-bottom:18px; transition:transform .1s, box-shadow .1s;">entrar a la reunión &#9656;</a>'
-        : '') +
-      (r.planned ? '' :
-        '<div style="display:flex; gap:12px; align-items:flex-start; background:#070f18; border:2px solid #f5b94d; border-left:6px solid #f5b94d; padding:14px 16px; margin-bottom:18px;">' +
-          '<span style="font-family:\'Press Start 2P\'; font-size:12px; color:#f5b94d; line-height:1.2;">?</span>' +
-          '<span style="font-family:\'JetBrains Mono\',monospace; font-weight:700; font-size:15px; color:#f5b94d;">Tema por definir</span>' +
-        '</div>') +
-      (r.text ? '<p style="font-size:22px; line-height:1.45; color:#cfe8ec; margin:0; font-family:\'VT323\',monospace;">' + esc(r.text) + '</p>' : '') +
-      (r.flyer
-        ? '<button class="flyer" type="button" style="--glow:' + glowFor(color) + '; display:block; width:100%; text-align:left; font:inherit; cursor:zoom-in; background:#070f18; border:2px solid #173241; border-top:4px solid ' + color + '; box-shadow:6px 6px 0 rgba(0,0,0,0.5); padding:12px; margin-top:20px; transition:transform .1s, box-shadow .1s;">' +
-            '<span style="display:flex; align-items:center; justify-content:space-between; gap:10px; font-family:\'JetBrains Mono\',monospace; font-size:11px; letter-spacing:0.6px; text-transform:uppercase; color:#5c7a86; margin-bottom:10px;">' +
-              '<span>flyer de la charla</span>' +
-              '<span style="color:' + color + ';">[ ampliar ]</span>' +
-            '</span>' +
-            '<img src="' + esc(r.flyer) + '" alt="Flyer de la charla: ' + esc(r.title) + '" loading="lazy" style="display:block; width:100%; max-width:390px; margin:0 auto; border:2px solid #173241;" />' +
-          '</button>'
-        : '');
-
-    openOverlay(color, 'aperture@lab:~$ cat ./reuniones/' + r.iso + '.md', '640px', cuerpo);
-
-    var flyer = $('modalMount').querySelector('.flyer');
-    if (flyer) {
-      flyer.addEventListener('click', function () { openZoom(r.flyer, r.title, color); });
-    }
-  }
-
   function openLine(key) {
     var l = null;
     studyLines.forEach(function (x) { if (x.key === key) l = x; });
@@ -918,8 +953,47 @@
     draw();
   }
 
+  function renderShowcase() {
+    var mount = $('pjShowcase');
+    var projects = DATA.projects || [];
+    var n = projects.length;
+    var people = {};
+    projects.forEach(function (p) { (p.authors || []).forEach(function (a) { people[a.trim().toLowerCase()] = 1; }); });
+    setText('pjStatProjects', pad2(n));
+    setText('pjStatMembers', pad2(Object.keys(people).length));
+    if (!mount || !n) return;
+    setText('pjShowCount', (n < 10 ? '0' : '') + n + (n === 1 ? ' proyecto' : ' proyectos'));
+    function initials(name) {
+      var w = name.trim().split(/\s+/);
+      return (w[0].charAt(0) + (w.length > 1 ? w[1].charAt(0) : '')).toUpperCase();
+    }
+    mount.innerHTML = projects.map(function (p, i) {
+      var img = (p.carousel && p.carousel[0]) || '';
+      var tags = (p.tags || []).slice(0, 3).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('');
+      return '<a class="pjtile" href="proyectos/#proyecto-' + esc(p.key) + '" style="--acento:' + p.accent + '; --glow:' + (p.glow || glowFor(p.accent)) + ';">' +
+        '<div class="pjtile-img">' +
+          (img ? '<img src="' + esc(img) + '" alt="' + esc(p.name) + '" loading="lazy">' : '') +
+          (p.status ? '<span class="pjtile-status"><i></i>' + esc(p.status) + '</span>' : '') +
+          '<span class="pjtile-num">' + pad2(i + 1) + '</span>' +
+        '</div>' +
+        '<div class="pjtile-body">' +
+          '<div class="pjtile-name">' + esc(p.name) + '</div>' +
+          '<div class="pjtile-sum">' + esc(p.summary || '') + '</div>' +
+          (tags ? '<div class="pjtile-tags">' + tags + '</div>' : '') +
+          ((p.authors && p.authors.length) ?
+            '<div class="pjtile-team" title="' + esc(p.authors.join(', ')) + '">' +
+              '<span class="pjtile-avatars">' + p.authors.slice(0, 4).map(function (a) { return '<i>' + esc(initials(a)) + '</i>'; }).join('') + '</span>' +
+              '<span>' + p.authors.length + (p.authors.length === 1 ? ' integrante' : ' integrantes') + '</span>' +
+            '</div>' : '') +
+          '<span class="pjtile-go">abrir proyecto <b>&#9656;</b></span>' +
+        '</div>' +
+      '</a>';
+    }).join('');
+  }
+
   function init() {
     applySite();
+    renderShowcase();
     renderAccess();
     renderLines();
     renderCalendar();

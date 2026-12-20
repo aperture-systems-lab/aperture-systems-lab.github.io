@@ -68,12 +68,13 @@ def build_projects():
             "tags": p.get("tags", []),
             "authors": p.get("autores", []),
             "video": p.get("video", ""),
+            "carousel": p.get("carrusel", []),
             "links": [{"text": t, "url": u, "primary": bool(d)} for (t, u, d) in p.get("enlaces", [])],
         })
     return out
 
-def build_meeting(fecha, titulo, ponente, texto):
-    d = getattr(C, "DETALLES", {}).get(fecha, {})
+def build_meeting(detalles, fecha, titulo, ponente, texto):
+    d = detalles.get(fecha, {})
     return {
         "title": titulo,
         "speaker": ponente,
@@ -86,25 +87,30 @@ def build_meeting(fecha, titulo, ponente, texto):
         "tag": d.get("etiqueta", ""),
     }
 
-def build_calendar():
+def build_semester(s):
+    detalles = s.get("detalles", {})
     return {
-        "title": C.CALENDARIO_TITULO,
-        "text": C.CALENDARIO_TEXTO,
-        "start": C.REUNION_INICIO,
-        "end": C.REUNION_FIN,
-        "meetingWeekday": C.REUNION_DIA,
-        "meetingTitle": C.REUNION_TITULO,
-        "meetingPlace": C.REUNION_LUGAR,
-        "meetingTime": C.REUNION_HORA,
+        "name": s["nombre"],
+        "title": s.get("titulo", "CALENDARIO"),
+        "text": s.get("texto", ""),
+        "start": s["inicio"],
+        "end": s["fin"],
+        "meetingWeekday": s.get("dia", 0),
+        "meetingTitle": s.get("reunion", "Reunión del semillero"),
+        "meetingPlace": s.get("lugar", ""),
+        "meetingTime": s.get("hora", ""),
         "meetings": {
-            f: build_meeting(f, t, q, x) for f, (t, q, x) in C.REUNIONES.items()
+            f: build_meeting(detalles, f, t, q, x) for f, (t, q, x) in s.get("reuniones", {}).items()
         },
-        "holidays": {f: {"label": lbl} for f, lbl in C.FESTIVOS.items()},
-        "skipped": {f: {"label": lbl} for f, lbl in C.SIN_REUNION.items()},
+        "holidays": {f: {"label": lbl} for f, lbl in s.get("festivos", {}).items()},
+        "skipped": {f: {"label": lbl} for f, lbl in s.get("sin_reunion", {}).items()},
         "milestones": {
-            f: {"label": lbl, "accent": hexof(col)} for f, (lbl, col) in C.HITOS.items()
+            f: {"label": lbl, "accent": hexof(col)} for f, (lbl, col) in s.get("hitos", {}).items()
         },
     }
+
+def build_semesters():
+    return [build_semester(s) for s in sorted(C.SEMESTRES, key=lambda s: s["inicio"])]
 
 def build_data():
     return {
@@ -136,7 +142,7 @@ def build_data():
         ],
         "lines": build_lines(),
         "projects": build_projects(),
-        "calendar": build_calendar(),
+        "semesters": build_semesters(),
         "socials": [
             {"label": lbl, "handle": h, "url": u, "glyph": g,
              "accent": hexof(col), "glow": glowof(col)}

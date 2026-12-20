@@ -7,7 +7,7 @@ COLORES = {
     "rojo":   "#ff5a61",
 }
 
-TITULO_PESTANA = "Aperture · Semillero de Data Science e IA"
+TITULO_PESTANA = "Aperture"
 
 HERO_TITULO = 'SEMILLERO DE<br><span style="color:#29c5d6;">DATA SCIENCE E IA</span>'
 HERO_TEXTO  = ('<span style="color:#1f8fa0;">//</span> Aplicamos '
@@ -113,8 +113,7 @@ LINEAS = [
 ]
 
 PROYECTOS_TITULO = "PROYECTOS"
-PROYECTOS_TEXTO  = ("Del notebook a producción. Conoce los proyectos construidos en el semillero, "
-                    "inspírate con ellos o súmate a mejorarlos.")
+PROYECTOS_TEXTO  = "Del notebook a producción. Conoce los proyectos construidos en el semillero."
 PROYECTOS_BOTON  = "ver los proyectos"
 
 MARCA_SANGHELIOS = (
@@ -152,15 +151,85 @@ PROYECTOS = [
         ],
         "tags": ["Python", "FastAPI", "XGBoost", "Agentes de IA", "Data Science", "Machine Learning"],
         "autores": ["Jerónimo Hoyos Botero", "Daniel Arango", "Jose Miguel García", "Valentina Muñoz"],
-        "video": "7mOG2cgMJ0c",
+        "carrusel": [f"assets/proyectos/sanghelios/{i}.webp" for i in range(1, 9)],
         "enlaces": [
-            ("ver el despliegue", "https://main.jero98772.page/sanghelios/",             True),
             ("repositorio",       "https://github.com/aperture-systems-lab/Sanghelios", False),
+        ],
+    },
+    {
+        "clave": "siis",
+        "color": "verde",
+        "nombre": "Semáforo de insolvencia",
+        "titulo": "Alerta temprana de riesgo de insolvencia para pymes",
+        "periodo": "2026-2",
+        "estado": "muestra final",
+        "resumen": "Anticipa con un año de ventaja qué pymes pueden caer en insolvencia.",
+        "descripcion": ("Modelo LightGBM entrenado con los estados financieros públicos del SIIS de "
+                        "Supersociedades que estima, con un año de anticipación, la probabilidad de que "
+                        "una pyme caiga en insolvencia, y lo muestra como un semáforo explicado con SHAP."),
+        "claves": [
+            "19.937 pymes sanas en 2024 seguidas hasta 2025: solo el 1,52 % cayó.",
+            "48 ratios financieros. ROC-AUC 0,869 y PR-AUC 0,250, 16 veces mejor que el azar.",
+            "App web: busca una empresa o sube tus propios estados financieros.",
+        ],
+        "tags": ["Python", "LightGBM", "SHAP", "React", "Express", "Data Science"],
+        "autores": ["Angely Mariana Valencia Jiménez", "Samuel Alejandro Estepa Estupiñan", "Iván Soto"],
+        "carrusel": [f"assets/proyectos/siis/{i}.webp" for i in range(1, 9)],
+        "enlaces": [
+            ("repositorio", "https://github.com/IvanSoto20/SIIS", True),
+        ],
+    },
+    {
+        "clave": "plagia",
+        "color": "morado",
+        "nombre": "PlagIA",
+        "titulo": "Skills de Claude para calificación e integridad académica",
+        "periodo": "2026-2",
+        "estado": "v1.0.0",
+        "resumen": "Cuatro skills que ayudan al docente a calificar y a revisar plagio y uso de IA.",
+        "descripcion": ("Cuatro skills de Claude para preparar entregas, calificar con la rúbrica del "
+                        "docente y revisar plagio entre estudiantes y uso no permitido de IA, con un "
+                        "benchmark reproducible sobre cuatro colecciones públicas. Apoyan al docente; "
+                        "no sancionan solas."),
+        "claves": [
+            "0 personas señaladas en nivel alto de IA en 564 revisiones de textos humanos.",
+            "Detecta el 94-96 % del texto hecho con IA y acierta el 96-100 % al decir \"plagio fuerte\".",
+            "Benchmark de 30 corridas con 2 equipos, que coinciden en el 93-95 % de las decisiones.",
+        ],
+        "tags": ["Claude", "Skills", "Python", "Benchmark", "IA & LLMs"],
+        "autores": ["Luis José Mejia", "Violeta Gómez Arteaga"],
+        "carrusel": [f"assets/proyectos/plagia/{i}.webp" for i in range(1, 9)],
+        "enlaces": [
+            ("repositorio", "https://github.com/NoGitNoLife/Aperture_Skills_PLagIA", True),
+        ],
+    },
+    {
+        "clave": "ecg",
+        "color": "cian",
+        "nombre": "Anomalías en ECG",
+        "titulo": "Detección de anomalías en ECG con autoencoder",
+        "periodo": "2026-2",
+        "estado": "proyecto ganador",
+        "resumen": "Un autoencoder que aprendió cómo es un latido normal, para señalar los que no lo son.",
+        "descripcion": ("Autoencoder convolucional 1D entrenado solo con latidos normales de MIT-BIH. "
+                        "Los latidos que no logra reconstruir se marcan como atípicos, y una herramienta "
+                        "web para médicos hace el análisis en el navegador, sin que la señal salga del "
+                        "computador."),
+        "claves": [
+            "48 registros de MIT-BIH separados por paciente para no inflar el resultado.",
+            "Cuello de 8: AUC-ROC 0,92, sensibilidad 77 % y especificidad 95 % en pacientes no vistos.",
+            "Modelo exportado a ONNX que corre en el navegador del médico.",
+        ],
+        "tags": ["PyTorch", "Autoencoder", "ONNX", "Señales", "Machine Learning"],
+        "autores": ["Samuel Garcia", "José Sánchez Alvarez", "Andrés Guerra"],
+        "carrusel": [f"assets/proyectos/ecg/{i}.webp" for i in range(1, 9)],
+        "enlaces": [
+            ("repositorio", "https://github.com/samugarciar/ecg-encoder", True),
         ],
     },
 ]
 
-CALENDARIO_TITULO = "CALENDARIO 2026-2"
+CALENDARIO_TITULO = "CALENDARIO"
 CALENDARIO_TEXTO  = "Las reuniones del semillero, semana a semana."
 
 REUNION_INICIO = "2026-09-07"
@@ -206,7 +275,7 @@ REUNIONES = {
                    "Jerónimo Hoyos Botero",
                    "Del prompt suelto al agente que razona, usa herramientas y actúa. "
                    "Cómo construir sistemas de IA agéntica en Python."),
-    "2026-12-14": ("Muestra de proyectos", "",
+    "2026-12-14": ("Muestra final de proyectos", "",
                    "Cierre del semestre. Cada equipo presenta lo que construyó: qué "
                    "problema atacó, cómo lo resolvió y qué sigue."),
 }
@@ -232,6 +301,9 @@ DETALLES = {
     "2026-11-18": {"flyer": "assets/flyers/2026-11-18.webp",
                    "hora":  "2:00 – 4:00 p. m.",
                    "lugar": "Aula M3-224"},
+    "2026-12-14": {"flyer": "assets/flyers/2026-12-14.webp",
+                   "hora":  "4:00 p. m.",
+                   "lugar": "Aula M3-116"},
 }
 
 FESTIVOS = {
@@ -249,3 +321,45 @@ SIN_REUNION = {
 
 HITOS = {
 }
+
+# Todos los semestres del calendario, del más antiguo al más reciente. La página
+# abre el más reciente que ya haya empezado, y el selector permite moverse entre
+# ellos. Para abrir uno nuevo, copia la plantilla de abajo y quítale los "#".
+SEMESTRES = [
+    {
+        "nombre":      "2026-2",
+        "titulo":      CALENDARIO_TITULO,
+        "texto":       CALENDARIO_TEXTO,
+        "inicio":      REUNION_INICIO,
+        "fin":         REUNION_FIN,
+        "dia":         REUNION_DIA,
+        "reunion":     REUNION_TITULO,
+        "lugar":       REUNION_LUGAR,
+        "hora":        REUNION_HORA,
+        "reuniones":   REUNIONES,
+        "detalles":    DETALLES,
+        "festivos":    FESTIVOS,
+        "sin_reunion": SIN_REUNION,
+        "hitos":       HITOS,
+    },
+    # {
+    #     "nombre":      "2027-1",
+    #     "titulo":      "CALENDARIO",
+    #     "texto":       "Las reuniones del semillero, semana a semana.",
+    #     "inicio":      "2027-02-08",          # primer día con reunión
+    #     "fin":         "2027-06-07",          # último día con reunión
+    #     "dia":         0,                     # 0 = lunes … 6 = domingo
+    #     "reunion":     "Reunión del semillero",
+    #     "lugar":       "Facultad de Minas",
+    #     "hora":        "4:00 – 6:00 p. m.",
+    #     "reuniones":   {
+    #         # "2027-02-08": ("Título", "Ponente", "De qué va"),
+    #     },
+    #     "detalles":    {
+    #         # "2027-02-08": {"flyer": "assets/flyers/2027-02-08.webp"},
+    #     },
+    #     "festivos":    {},
+    #     "sin_reunion": {},
+    #     "hitos":       {},
+    # },
+]
