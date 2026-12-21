@@ -78,6 +78,20 @@ html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
   animation:btnPulse 2.4s ease-in-out infinite; }
 .pjaccess:hover { background:#0c1c26; border-color:#29c5d6; }
 .pjaccess:hover .pjbtn { transform:translateY(-3px); box-shadow:4px 7px 0 #12525c, 0 0 26px rgba(41,197,214,0.6); animation:none; }
+
+/* --- material de estudio: la mascota dentro de una biblioteca (home) --- */
+/* movil: ventana x=150..840 del viewBox para que quepan la estanteria completa y la mesita con el libro abierto y la taza */
+@media (max-width: 680px) {
+  .mtlib .pjlab-scene { width:139.13%; margin-left:-21.74%;
+    -webkit-mask-image:linear-gradient(90deg, transparent 15.63%, #000 17.71%, #000 86.46%, transparent 87.5%);
+            mask-image:linear-gradient(90deg, transparent 15.63%, #000 17.71%, #000 86.46%, transparent 87.5%); }
+  .mtlib .pjsay::before, .mtlib .pjsay::after { right:43%; }
+}
+.mtowl-eye { transform-box:fill-box; transform-origin:center; animation:dogBlink 4s steps(1) infinite; }
+.mtdust rect { animation:mtDust 4s ease-in-out infinite; }
+.mtdust rect:nth-child(2) { animation-delay:-1s; } .mtdust rect:nth-child(3) { animation-delay:-2s; } .mtdust rect:nth-child(4) { animation-delay:-3s; }
+@keyframes mtDust { 0%,100% { opacity:0; transform:translateY(0); } 50% { opacity:.9; transform:translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .mtdust rect, .mtowl-eye { animation:none; } .mtdust rect { opacity:.6; } }
 @media (max-width: 540px) { .pjbtn { width:100%; justify-content:center; } }
 
 /* --- laboratorio de IA: la mascota invita a ver los proyectos con un globo de dialogo (home) --- */
@@ -141,9 +155,13 @@ html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
 /* movil: se recorta el cuarto alrededor de la mascota y el globo baja, con la cola hacia arriba */
 @media (max-width: 680px) {
   .pjlab { overflow:hidden; width:100%; }
-  .pjlab-scene { width:150%; margin-left:-32%; }
-  .pjsay { position:relative; left:auto; top:auto; width:auto; margin:32px 4px 10px; animation:none; }
-  .pjsay::before, .pjsay::after { left:auto; right:22%; bottom:auto; top:-24px; transform:scale(-1,-1); }
+  /* ventana x=140..800 del viewBox: escritorio completo, mascota, perro y platito; sin cortes a medias del rack ni la planta */
+  .pjlab-scene { width:145.45%; margin-left:-21.21%;
+    -webkit-mask-image:linear-gradient(90deg, transparent 14.58%, #000 16.67%, #000 81.77%, transparent 83.33%);
+            mask-image:linear-gradient(90deg, transparent 14.58%, #000 16.67%, #000 81.77%, transparent 83.33%); }
+  .pjsay { position:relative; left:auto; top:auto; width:auto; margin:30px 10px 12px 4px; animation:none; }
+  /* cola hacia arriba, con la punta bajo la mascota (centro ~61% de la ventana) */
+  .pjsay::before, .pjsay::after { left:auto; right:39%; bottom:auto; top:-24px; transform:scale(-1,-1); }
   .pjsay-in { gap:12px; padding:18px 18px 20px; }
   .pjsay .pjhost-say { font-size:19px; }
   .pjsay .pjbtn { flex:1; justify-content:center; font-size:13px; padding:12px 16px; }
