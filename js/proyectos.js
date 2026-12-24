@@ -17,13 +17,6 @@
     setText('pjText', site.projectsText);
   }
 
-  function projectTags(p, size) {
-    return (p.tags || []).map(function (t) {
-      return '<span style="flex:1 1 auto; text-align:center; font-family:\'JetBrains Mono\',monospace; font-size:' + size +
-        'px; color:' + p.accent + '; border:1px solid #1f4b54; background:#0a1622; padding:9px 14px;">' + esc(t) + '</span>';
-    }).join('');
-  }
-
   function projectBrand(p, tam) {
     if (p.brand) return p.brand;
     return '<span style="font-family:\'JetBrains Mono\',monospace; font-weight:700; font-size:' + tam +

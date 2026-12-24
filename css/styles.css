@@ -30,16 +30,7 @@ html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
 .menuitem > a.actual { color:#29c5d6 !important; border-bottom-color:#29c5d6 !important; }
 .social:hover { transform:translateY(-3px); box-shadow:4px 8px 0 rgba(0,0,0,0.5), 0 0 18px var(--glow) !important; }
 .linea:hover { transform:translateY(-5px); border-color:var(--acento) !important; box-shadow:6px 11px 0 rgba(0,0,0,0.5), 0 0 26px var(--glow) !important; }
-.pjlink:hover { transform:translateY(-3px); box-shadow:4px 7px 0 rgba(0,0,0,0.5), 0 0 18px var(--glow) !important; }
 /* --- vitrina de proyectos (home) --- */
-.pjshow { border-top:2px solid #157a87; background:#0a1622; padding:26px; font-family:'JetBrains Mono',monospace; }
-.pjshow-head { display:flex; align-items:flex-end; justify-content:space-between; gap:18px 28px; flex-wrap:wrap; margin-bottom:22px; }
-.pjshow-phrase { flex:1 1 430px; min-width:0; font-size:clamp(17px,2.5vw,22px); font-weight:700; line-height:1.5; color:#fff; }
-.pjshow-cmd { flex:none; font-size:13px; color:#9fc4cd; }
-.pjshow-count { color:#4fd6a0; margin-left:4px; }
-.pjshow-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
-@media (max-width: 960px) { .pjshow-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media (max-width: 540px) { .pjshow { padding:18px; } .pjshow-grid { grid-template-columns:1fr; } }
 
 .pjtile { position:relative; display:flex; flex-direction:column; text-decoration:none; color:#cfe8ec; background:#070f18;
   border:2px solid #16384a; box-shadow:5px 5px 0 rgba(0,0,0,0.5); transition:transform .2s, border-color .2s, box-shadow .2s;
@@ -70,14 +61,9 @@ html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
 .pjtile-go b { display:inline-block; transition:transform .2s; }
 .pjtile:hover .pjtile-go b { transform:translateX(6px); }
 
-.pjaccess { display:flex; align-items:center; justify-content:space-between; gap:16px 28px; flex-wrap:wrap; margin-top:22px;
-  text-decoration:none; padding:18px 20px; border:2px dashed #157a87; transition:background .16s, border-color .16s; }
-.pjaccess-txt { flex:1 1 320px; font-size:15px; line-height:1.5; color:#9fc4cd; }
 .pjbtn { flex:none; display:inline-flex; align-items:center; font-weight:700; font-size:16px; letter-spacing:0.5px; color:#050a0e;
   background:#29c5d6; padding:16px 30px; box-shadow:4px 4px 0 #12525c; transition:transform .16s, box-shadow .16s;
   animation:btnPulse 2.4s ease-in-out infinite; }
-.pjaccess:hover { background:#0c1c26; border-color:#29c5d6; }
-.pjaccess:hover .pjbtn { transform:translateY(-3px); box-shadow:4px 7px 0 #12525c, 0 0 26px rgba(41,197,214,0.6); animation:none; }
 
 /* --- material de estudio: la mascota dentro de una biblioteca (home) --- */
 /* movil: ventana x=150..840 del viewBox para que quepan la estanteria completa y la mesita con el libro abierto y la taza */
@@ -170,7 +156,6 @@ html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
 @keyframes shadowPulse { 0%,100% { transform:scale(1); opacity:1; } 50% { transform:scale(.88); opacity:.7; } }
 @keyframes botWave { 0%,100% { transform:rotate(0); } 30% { transform:rotate(-4deg); } 70% { transform:rotate(4deg); } }
 @keyframes sayFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
-@keyframes nextBob { 0% { transform:translateY(0); } 100% { transform:translateY(3px); } }
 @keyframes ledBlink { 0% { opacity:1; } 100% { opacity:.25; } }
 @keyframes drawCurve { 0% { stroke-dashoffset:170; } 45%,85% { stroke-dashoffset:0; } 100% { stroke-dashoffset:-170; } }
 @keyframes steam { 0% { opacity:0; transform:translateY(4px); } 50% { opacity:.8; } 100% { opacity:0; transform:translateY(-8px); } }
@@ -202,12 +187,7 @@ html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
 .flyer:hover { transform:translateY(-3px); box-shadow:6px 10px 0 rgba(0,0,0,0.5), 0 0 22px var(--glow) !important; }
 .calday:hover { transform:translateY(-2px); box-shadow:0 0 16px rgba(79,214,160,0.5) !important; }
 
-.videoframe { position:relative; width:100%; aspect-ratio:16 / 9; }
-.videoframe iframe { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; }
 
-.pjgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,0.92fr); gap:28px; align-items:start; }
-@media (max-width: 900px) { .pjgrid { grid-template-columns:1fr; gap:22px; } }
-.pjgrid-car { grid-template-columns:minmax(0,1fr) minmax(0,0.8fr); }
 .pjcar { position:relative; box-shadow:6px 6px 0 rgba(0,0,0,0.5); }
 .pjcar-track { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; outline:none; }
 .pjcar-track::-webkit-scrollbar { display:none; }
@@ -238,8 +218,7 @@ html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
 .pjlb-btn.close { top:20px; right:20px; transform:none; }
 .pjlb-count { position:absolute; bottom:18px; left:0; right:0; text-align:center; color:rgba(255,255,255,0.7); font:13px 'JetBrains Mono',monospace; }
 @media (max-width: 600px) { .pjlb img { max-width:100vw; max-height:calc(100vh - 100px); } .pjlb-btn.prev { left:8px; } .pjlb-btn.next { right:8px; } }
-@media (max-width: 900px) { .pjgrid-car { grid-template-columns:1fr; } .pjcar { max-width:460px; margin:0 auto; } }
-@media (max-width: 620px) { .pjperiodo { display:none; } }
+@media (max-width: 900px) { .pjcar { max-width:460px; margin:0 auto; } }
 
 @keyframes proxPulse { 0%,100% { box-shadow:0 0 6px var(--glow); } 50% { box-shadow:0 0 20px var(--glow), 0 0 0 3px var(--glow); } }
 .calprox { animation:proxPulse 1.8s ease-in-out infinite; }
